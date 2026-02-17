@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizza Pronto — Заказ по QR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #fff8f0;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #d32f2f, #ff6f00);
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* QR Section */
+        .qr-section {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+
+        .qr-section h2 {
+            margin-bottom: 0.5rem;
+            color: #d32f2f;
+        }
+
+        .qr-section p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        #qr-code {
+            display: inline-block;
+            padding: 1rem;
+            background: white;
+            border: 3px dashed #ffcc80;
+            border-radius: 12px;
+        }
+
+        #qr-code canvas {
+            display: block;
+        }
+
+        .table-select {
+            margin-top: 1rem;
+        }
+
+        .table-select label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .table-select select {
+            padding: 0.5rem 1rem;
+            border: 2px solid #ffcc80;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-left: 0.5rem;
+            background: white;
+        }
+
+        /* Menu */
+        .menu-section h2 {
+            text-align: center;
+            color: #d32f2f;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: 12px;
+            padding: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .menu-item .emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-item h3 {
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .menu-item .desc {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-item .price {
+            font-weight: 700;
+            color: #d32f2f;
+            font-size: 1.1rem;
+        }
+
+        .menu-item .add-btn {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: #d32f2f;
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .menu-item .add-btn:hover {
+            background: #b71c1c;
+        }
+
+        /* Cart */
+        .cart-section {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        .cart-section h2 {
+            color: #d32f2f;
+            margin-bottom: 1rem;
+        }
+
+        #cart-items {
+            list-style: none;
+        }
+
+        #cart-items li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        #cart-items li:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-name {
+            flex: 1;
+        }
+
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .cart-item-qty button {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: #fafafa;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-item-qty button:hover {
+            background: #eee;
+        }
+
+        .cart-item-price {
+            min-width: 80px;
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 1rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .cart-empty {
+            text-align: center;
+            color: #aaa;
+            padding: 1rem;
+        }
+
+        .order-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #d32f2f, #ff6f00);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: opacity 0.2s;
+        }
+
+        .order-btn:hover {
+            opacity: 0.9;
+        }
+
+        .order-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Order confirmation */
+        .order-confirmation {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            background: #e8f5e9;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+
+        .order-confirmation.show {
+            display: block;
+        }
+
+        .order-confirmation h2 {
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Pizza Pronto</h1>
+    <p>Отсканируйте QR-код или выберите блюда из меню</p>
+</header>
+
+<div class="container">
+
+    <!-- QR Code -->
+    <section class="qr-section">
+        <h2>QR-код для заказа</h2>
+        <p>Покажите гостю этот код или разместите на столике</p>
+        <div class="table-select">
+            <label for="table-num">Столик:</label>
+            <select id="table-num">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+            </select>
+        </div>
+        <div id="qr-code"></div>
+        <p style="margin-top: 0.8rem; font-size: 0.85rem; color: #aaa;">
+            QR ведёт на эту страницу с номером столика
+        </p>
+    </section>
+
+    <!-- Menu -->
+    <section class="menu-section">
+        <h2>Меню</h2>
+        <div class="menu-grid" id="menu-grid"></div>
+    </section>
+
+    <!-- Cart -->
+    <section class="cart-section" id="cart-section">
+        <h2>Ваш заказ</h2>
+        <ul id="cart-items">
+            <li class="cart-empty">Корзина пуста</li>
+        </ul>
+        <div class="cart-total" id="cart-total" style="display:none;">
+            <span>Итого:</span>
+            <span id="total-price">0 руб.</span>
+        </div>
+        <button class="order-btn" id="order-btn" disabled>Оформить заказ</button>
+    </section>
+
+    <!-- Confirmation -->
+    <section class="order-confirmation" id="order-confirmation">
+        <h2>Заказ принят!</h2>
+        <p>Ваш заказ готовится. Ожидайте на столике <strong id="confirm-table"></strong>.</p>
+        <p style="margin-top: 0.5rem; color: #666;">Номер заказа: <strong id="confirm-order-num"></strong></p>
+    </section>
+</div>
+
+<footer>
+    Pizza Pronto &copy; 2026
+</footer>
+
+<!-- QR Code library (lightweight, no dependencies) -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+
+<script>
+    // --- Menu Data ---
+    const menuItems = [
+        { id: 1, name: "Маргарита",       emoji: "\uD83E\uDDC0", desc: "Моцарелла, томатный соус, базилик",       price: 490 },
+        { id: 2, name: "Пепперони",        emoji: "\uD83C\uDF55", desc: "Пепперони, моцарелла, томатный соус",      price: 590 },
+        { id: 3, name: "Четыре сыра",      emoji: "\uD83E\uDDC0", desc: "Моцарелла, горгонзола, пармезан, чеддер",  price: 650 },
+        { id: 4, name: "Гавайская",        emoji: "\uD83C\uDF4D", desc: "Ветчина, ананас, моцарелла",               price: 550 },
+        { id: 5, name: "Мясная",           emoji: "\uD83E\uDD69", desc: "Говядина, бекон, колбаски, моцарелла",     price: 690 },
+        { id: 6, name: "Цезарь салат",     emoji: "\uD83E\uDD57", desc: "Романо, курица, пармезан, соус цезарь",    price: 390 },
+        { id: 7, name: "Картофель фри",    emoji: "\uD83C\uDF5F", desc: "Хрустящий, с соусом на выбор",             price: 220 },
+        { id: 8, name: "Кола 0.5л",        emoji: "\uD83E\uDD64", desc: "Coca-Cola классическая",                   price: 150 },
+        { id: 9, name: "Чай",              emoji: "\u2615",       desc: "Чёрный / зелёный / травяной",              price: 120 },
+        { id: 10, name: "Тирамису",        emoji: "\uD83C\uDF70", desc: "Классический итальянский десерт",           price: 350 },
+    ];
+
+    // --- State ---
+    let cart = {};
+
+    // --- Read table from URL ---
+    function getTableFromURL() {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("table") || "1";
+    }
+
+    // --- QR Code Generation ---
+    function generateQR() {
+        const tableNum = document.getElementById("table-num").value;
+        const url = window.location.origin + window.location.pathname + "?table=" + tableNum;
+
+        const qr = qrcode(0, "M");
+        qr.addData(url);
+        qr.make();
+
+        const container = document.getElementById("qr-code");
+        container.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 4 });
+    }
+
+    document.getElementById("table-num").addEventListener("change", generateQR);
+
+    // Set table selector from URL param
+    const urlTable = getTableFromURL();
+    const tableSelect = document.getElementById("table-num");
+    if (tableSelect.querySelector('option[value="' + urlTable + '"]')) {
+        tableSelect.value = urlTable;
+    }
+
+    generateQR();
+
+    // --- Render Menu ---
+    function renderMenu() {
+        const grid = document.getElementById("menu-grid");
+        grid.innerHTML = menuItems.map(item => `
+            <div class="menu-item">
+                <span class="emoji">${item.emoji}</span>
+                <h3>${item.name}</h3>
+                <p class="desc">${item.desc}</p>
+                <span class="price">${item.price} руб.</span>
+                <button class="add-btn" onclick="addToCart(${item.id})" title="Добавить">+</button>
+            </div>
+        `).join("");
+    }
+
+    renderMenu();
+
+    // --- Cart Logic ---
+    function addToCart(id) {
+        cart[id] = (cart[id] || 0) + 1;
+        renderCart();
+    }
+
+    function changeQty(id, delta) {
+        cart[id] = (cart[id] || 0) + delta;
+        if (cart[id] <= 0) delete cart[id];
+        renderCart();
+    }
+
+    function renderCart() {
+        const list = document.getElementById("cart-items");
+        const totalEl = document.getElementById("cart-total");
+        const orderBtn = document.getElementById("order-btn");
+        const ids = Object.keys(cart);
+
+        if (ids.length === 0) {
+            list.innerHTML = '<li class="cart-empty">Корзина пуста</li>';
+            totalEl.style.display = "none";
+            orderBtn.disabled = true;
+            return;
+        }
+
+        let total = 0;
+        list.innerHTML = ids.map(id => {
+            const item = menuItems.find(m => m.id === parseInt(id));
+            const subtotal = item.price * cart[id];
+            total += subtotal;
+            return `
+                <li>
+                    <span class="cart-item-name">${item.emoji} ${item.name}</span>
+                    <span class="cart-item-qty">
+                        <button onclick="changeQty(${id}, -1)">&minus;</button>
+                        <span>${cart[id]}</span>
+                        <button onclick="changeQty(${id}, 1)">+</button>
+                    </span>
+                    <span class="cart-item-price">${subtotal} руб.</span>
+                </li>
+            `;
+        }).join("");
+
+        totalEl.style.display = "flex";
+        document.getElementById("total-price").textContent = total + " руб.";
+        orderBtn.disabled = false;
+    }
+
+    // --- Place Order ---
+    document.getElementById("order-btn").addEventListener("click", function () {
+        const table = document.getElementById("table-num").value;
+        const orderNum = Math.floor(1000 + Math.random() * 9000);
+
+        document.getElementById("confirm-table").textContent = "#" + table;
+        document.getElementById("confirm-order-num").textContent = "#" + orderNum;
+
+        document.getElementById("order-confirmation").classList.add("show");
+        document.getElementById("cart-section").style.display = "none";
+
+        cart = {};
+    });
+</script>
+
+</body>
+</html>
